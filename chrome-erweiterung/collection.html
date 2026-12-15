@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8"><title>Meine Merkliste</title><link rel="stylesheet" href="style.css"></head>
+<body class="app">
+  <aside>
+    <h1>Merkliste</h1>
+    <input id="q" type="search" placeholder="Suchen: Marke, Ort, Material …">
+    <nav id="cats"></nav>
+    <h2>Marken & Seiten</h2>
+    <nav id="brands"></nav>
+    <div class="tools">
+      <button id="export">Exportieren</button>
+      <label class="btn">Importieren<input id="import" type="file" accept=".json" hidden></label>
+    </div>
+  </aside>
+  <main>
+    <header>
+      <div id="heading"></div>
+      <div class="views">
+        <label><input type="checkbox" id="fav"> nur Favoriten</label>
+        <button id="vgrid" class="on">Kacheln</button>
+        <button id="vtable">Vergleich</button>
+      </div>
+    </header>
+    <div id="empty" class="empty" hidden>
+      <p><b>Noch nichts gemerkt.</b></p>
+      <p>Klick auf einer Seite, die dir gefällt, auf das Herz-Symbol oben rechts, drück <kbd>Alt</kbd>+<kbd>S</kbd> oder nutze das Rechtsklick-Menü „Auf Merkliste speichern“.</p>
+    </div>
+    <section id="grid" class="grid"></section>
+    <section id="table" hidden></section>
+  </main>
+  <script type="module" src="collection.js"></script>
+</body></html>
