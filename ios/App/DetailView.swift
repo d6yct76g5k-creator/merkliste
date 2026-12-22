@@ -3,75 +3,150 @@ import SwiftUI
 struct DetailView: View {
     @EnvironmentObject var store: Store
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.openURL) private var openURL
     @State var item: Item
     @State private var confirmDelete = false
+    @State private var other: Item?
+
+    private var sameBrand: [Item] {
+        store.items.filter { $0.id != item.id && $0.brandOrHost == item.brandOrHost }
+    }
+    private var facts: [(String, String)] {
+        item.sortedFields.filter { $0.0 != "preis" && $0.0 != "miete" }
+    }
 
     var body: some View {
         NavigationStack {
-            Form {
-                if let url = item.imageURL {
-                    Section {
-                        AsyncImage(url: url) { img in img.resizable().scaledToFit() } placeholder: { ProgressView() }
-                            .frame(maxWidth: .infinity, maxHeight: 320)
-                    }.listRowInsets(EdgeInsets())
-                }
-                Section {
-                    Text(item.title).font(.headline)
-                    if !item.price.isEmpty { LabeledContent("Preis", value: item.price) }
-                    if !item.brand.isEmpty { LabeledContent("Marke", value: item.brand) }
-                    LabeledContent("Seite", value: item.host)
-                    ForEach(item.sortedFields.filter { $0.0 != "preis" && $0.0 != "miete" }, id: \.0) { k, v in
-                        LabeledContent(FieldLabel.name(k), value: v)
+            ScrollView {
+                VStack(alignment: .leading, spacing: 18) {
+                    ItemImage(item: item, emojiSize: 72)
+                        .frame(maxWidth: .infinity).frame(height: 420)
+                        .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
+
+                    VStack(alignment: .leading, spacing: 6) {
+                        Text(item.brandOrHost.uppercased()).font(.caption.weight(.semibold)).foregroundStyle(.secondary).kerning(0.6)
+                        Text(item.title).font(Theme.title(26))
+                        if !item.price.isEmpty {
+                            Text(item.fields["miete"] != nil ? "\(item.price) Miete" : item.price).font(.title3.weight(.semibold))
+                        }
                     }
-                    if let url = URL(string: item.url) { Link("Seite öffnen", destination: url) }
-                }
-                Section {
-                    Picker("Kategorie", selection: $item.category) {
-                        ForEach(Category.all) { c in Text("\(c.emoji) \(c.name)").tag(c.id) }
+
+                    if !facts.isEmpty {
+                        LazyVGrid(columns: [GridItem(.flexible(), spacing: 10), GridItem(.flexible(), spacing: 10)], spacing: 10) {
+                            ForEach(facts, id: \.0) { k, v in
+                                VStack(alignment: .leading, spacing: 2) {
+                                    Text(FieldLabel.name(k)).font(.caption).foregroundStyle(.secondary)
+                                    Text(v).font(.subheadline.weight(.semibold)).lineLimit(2)
+                                }
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                                .padding(12).background(Theme.card, in: RoundedRectangle(cornerRadius: 12))
+                            }
+                        }
                     }
-                    Toggle("Favorit", isOn: $item.favorite)
-                    TextField("Notiz", text: $item.note, axis: .vertical).lineLimit(3...8)
-                }
-                Section {
-                    Button("Löschen", role: .destructive) { confirmDelete = true }
-                } footer: {
+
+                    if let url = URL(string: item.url) {
+                        Button { openURL(url) } label: {
+                            Label("Seite öffnen", systemImage: "safari").font(.headline)
+                                .frame(maxWidth: .infinity).padding(.vertical, 14)
+                        }
+                        .buttonStyle(.borderedProminent).buttonBorderShape(.capsule)
+                    }
+
+                    VStack(alignment: .leading, spacing: 10) {
+                        Menu {
+                            Picker("Kategorie", selection: $item.category) {
+                                ForEach(Category.all) { c in Text("\(c.emoji) \(c.name)").tag(c.id) }
+                            }
+                        } label: {
+                            HStack {
+                                Text("Kategorie").foregroundStyle(.secondary)
+                                Spacer()
+                                Text("\(Category.find(item.category).emoji) \(Category.find(item.category).name)")
+                                Image(systemName: "chevron.up.chevron.down").font(.caption).foregroundStyle(.secondary)
+                            }
+                            .padding(14).background(Theme.card, in: RoundedRectangle(cornerRadius: 12))
+                        }
+                        .tint(.primary)
+                        TextField("Notiz hinzufügen …", text: $item.note, axis: .vertical)
+                            .lineLimit(2...6)
+                            .padding(14).background(Theme.card, in: RoundedRectangle(cornerRadius: 12))
+                    }
+
+                    if !sameBrand.isEmpty {
+                        Text("Mehr von \(item.brandOrHost)").font(Theme.title(20)).padding(.top, 6)
+                        ScrollView(.horizontal, showsIndicators: false) {
+                            HStack(spacing: 12) {
+                                ForEach(sameBrand.prefix(12)) { o in
+                                    Button { other = o } label: { ItemCard(item: o).frame(width: 150) }.buttonStyle(.plain)
+                                }
+                            }
+                        }
+                    }
+
                     Text("Gemerkt am \(item.savedAt.formatted(date: .long, time: .omitted))")
+                        .font(.footnote).foregroundStyle(.secondary).frame(maxWidth: .infinity)
+                        .padding(.top, 8)
                 }
+                .padding(.horizontal, 18).padding(.bottom, 30)
             }
-            .navigationTitle(Category.find(item.category).name)
+            .background(Theme.ground)
             .navigationBarTitleDisplayMode(.inline)
-            .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Fertig") { store.update(item); dismiss() } } }
-            .onDisappear { store.update(item) }
+            .toolbar {
+                ToolbarItem(placement: .topBarLeading) {
+                    Button { item.favorite.toggle() } label: {
+                        Image(systemName: item.favorite ? "heart.fill" : "heart")
+                    }
+                    .accessibilityLabel(item.favorite ? "Favorit entfernen" : "Als Favorit")
+                }
+                ToolbarItem(placement: .topBarTrailing) {
+                    Menu {
+                        if let url = URL(string: item.url) { ShareLink(item: url) { Label("Teilen", systemImage: "square.and.arrow.up") } }
+                        Button(role: .destructive) { confirmDelete = true } label: { Label("Löschen", systemImage: "trash") }
+                    } label: { Image(systemName: "ellipsis.circle") }
+                }
+                ToolbarItem(placement: .confirmationAction) { Button("Fertig") { dismiss() } }
+            }
+            .onChange(of: item) { _, new in store.update(new) }
             .confirmationDialog("Eintrag löschen?", isPresented: $confirmDelete, titleVisibility: .visible) {
                 Button("Löschen", role: .destructive) { store.delete(item.id); dismiss() }
             }
+            .sheet(item: $other) { DetailView(item: $0) }
         }
     }
 }
 
-/// Vergleich, z. B. mehrerer Wohnungen: eine Zeile je Eintrag mit allen Merkmalen.
+/// Vergleich, z. B. mehrerer Wohnungen, nebeneinander als Karten.
 struct CompareView: View {
     let items: [Item]
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
         NavigationStack {
-            List(items) { item in
-                VStack(alignment: .leading, spacing: 6) {
-                    Text(item.title).font(.subheadline.weight(.semibold)).lineLimit(2)
-                    Text([item.price, item.brandOrHost].filter { !$0.isEmpty }.joined(separator: " · "))
-                        .font(.caption).foregroundStyle(.secondary)
-                    let f = item.sortedFields.filter { $0.0 != "preis" && $0.0 != "miete" }
-                    if !f.isEmpty {
-                        Grid(alignment: .leading, horizontalSpacing: 12, verticalSpacing: 2) {
-                            ForEach(f, id: \.0) { k, v in
-                                GridRow { Text(FieldLabel.name(k)).foregroundStyle(.secondary); Text(v) }
+            ScrollView {
+                VStack(spacing: 12) {
+                    ForEach(items) { item in
+                        HStack(alignment: .top, spacing: 12) {
+                            ItemImage(item: item, emojiSize: 28).frame(width: 84, height: 104)
+                                .clipShape(RoundedRectangle(cornerRadius: 12))
+                            VStack(alignment: .leading, spacing: 4) {
+                                Text(item.title).font(.subheadline.weight(.semibold)).lineLimit(2)
+                                if !item.price.isEmpty { Text(item.price).font(.subheadline) }
+                                ForEach(item.sortedFields.filter { $0.0 != "preis" && $0.0 != "miete" }, id: \.0) { k, v in
+                                    HStack(spacing: 6) {
+                                        Text(FieldLabel.name(k)).foregroundStyle(.secondary)
+                                        Text(v)
+                                    }.font(.caption)
+                                }
+                                if !item.note.isEmpty { Text(item.note).font(.caption).italic().foregroundStyle(.secondary) }
                             }
-                        }.font(.caption)
+                            Spacer(minLength: 0)
+                        }
+                        .padding(12).background(Theme.card, in: RoundedRectangle(cornerRadius: 16))
                     }
-                    if !item.note.isEmpty { Text(item.note).font(.caption).italic() }
                 }
+                .padding()
             }
+            .background(Theme.ground)
             .navigationTitle("Vergleich")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Fertig") { dismiss() } } }

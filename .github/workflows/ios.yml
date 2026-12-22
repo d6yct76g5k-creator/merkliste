@@ -32,13 +32,17 @@ jobs:
           DEV=$(xcrun simctl list devices available -j | python3 -c "import json,sys; d=json.load(sys.stdin)['devices']; print(next(x['udid'] for k,v in d.items() if 'iOS' in k for x in v if x['name'].startswith('iPhone')))")
           xcrun simctl boot "$DEV"
           xcrun simctl install "$DEV" build/Build/Products/Debug-iphonesimulator/Merkliste.app
-          xcrun simctl launch "$DEV" $(defaults read "$PWD/build/Build/Products/Debug-iphonesimulator/Merkliste.app/Info" CFBundleIdentifier) -demo
-          sleep 8
-          mkdir -p ../vorschau && xcrun simctl io "$DEV" screenshot ../vorschau/start.png
+          BID=$(defaults read "$PWD/build/Build/Products/Debug-iphonesimulator/Merkliste.app/Info" CFBundleIdentifier)
+          mkdir -p ../vorschau
+          shot() { xcrun simctl launch "$DEV" "$BID" "$@"; sleep 9; }
+          shot -onboarding-test; xcrun simctl io "$DEV" screenshot ../vorschau/1-start.png; xcrun simctl terminate "$DEV" "$BID"
+          shot -demo -skipOnboarding; xcrun simctl io "$DEV" screenshot ../vorschau/2-sammlung.png; xcrun simctl terminate "$DEV" "$BID"
+          shot -demo -skipOnboarding -detail; xcrun simctl io "$DEV" screenshot ../vorschau/3-detail.png; xcrun simctl terminate "$DEV" "$BID"
+          shot -demo -skipOnboarding -brands; xcrun simctl io "$DEV" screenshot ../vorschau/4-marken.png
       - name: Vorschaubild im Zweig „vorschau“ ablegen
         working-directory: vorschau
         run: |
-          git init -q -b vorschau && git add start.png
+          git init -q -b vorschau && git add *.png
           git -c user.name="github-actions" -c user.email="github-actions@users.noreply.github.com" commit -q -m "Vorschau aus dem Simulator"
           git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" vorschau
       - uses: actions/upload-artifact@v4

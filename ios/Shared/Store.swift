@@ -62,6 +62,36 @@ final class Store: ObservableObject {
         return (item, false)
     }
 
+    /// Merken mit Nachladen von Bild, Titel und Merkmalen aus dem Link.
+    func addEnriched(_ input: PageInfo) async -> (item: Item, duplicate: Bool, info: PageInfo) {
+        reload()
+        if let existing = library.items.first(where: { $0.url == input.url }) { return (existing, true, input) }
+        let info = await PageFetcher.enrich(input)
+        let r = await MainActor.run { add(info) }
+        return (r.item, r.duplicate, info)
+    }
+
+    private var refreshed = Set<String>()
+
+    /// Einträge ohne Bild (z. B. aus älteren Versionen) einmal pro Start nachladen.
+    func refreshMissing() async {
+        let todo = await MainActor.run { items.filter { $0.image.isEmpty && !refreshed.contains($0.id) }.prefix(8).map { $0 } }
+        for old in todo {
+            await MainActor.run { _ = refreshed.insert(old.id) }
+            let info = await PageFetcher.enrich(PageInfo(url: old.url))
+            await MainActor.run {
+                reload()
+                guard var item = library.items.first(where: { $0.id == old.id }) else { return }
+                if item.image.isEmpty { item.image = info.image }
+                if item.title.hasPrefix("Seite auf") || item.title == item.url, !info.title.isEmpty { item.title = String(info.title.prefix(200)) }
+                if item.brand.isEmpty { item.brand = info.brand }
+                if item.price.isEmpty { item.price = info.price }
+                if item.fields.isEmpty { item.fields = Classifier.shared.fields(info, category: item.category) }
+                if let i = library.items.firstIndex(where: { $0.id == item.id }) { library.items[i] = item; persist() }
+            }
+        }
+    }
+
     func update(_ item: Item) {
         reload()
         guard let i = library.items.firstIndex(where: { $0.id == item.id }) else { return }
