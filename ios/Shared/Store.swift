@@ -126,6 +126,7 @@ final class Store: ObservableObject {
         if let dot = slug.lastIndex(of: "."), slug.distance(from: dot, to: slug.endIndex) <= 6 { slug = String(slug[..<dot]) }
         slug = slug.replacingOccurrences(of: "[-_+]+", with: " ", options: .regularExpression)
             .replacingOccurrences(of: "\\b\\d{5,}\\b", with: "", options: .regularExpression)
+            .replacingOccurrences(of: "\\s\\d{1,4}$", with: "", options: .regularExpression)
             .trimmingCharacters(in: .whitespaces)
         if slug.count > 3, slug.range(of: "^\\w{20,}$", options: .regularExpression) == nil, slug != "/" {
             return slug.prefix(1).uppercased() + slug.dropFirst()

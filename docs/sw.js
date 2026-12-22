@@ -1,4 +1,4 @@
-const C = "merkliste-v1";
+const C = "merkliste-v2";
 const FILES = ["./", "index.html", "app.js", "style.css", "categorize.js", "fields.js", "manifest.webmanifest", "icon-180.png", "einrichten.html", "extract-snippet.js"];
 self.addEventListener("install", e => e.waitUntil(caches.open(C).then(c => c.addAll(FILES)).then(() => self.skipWaiting())));
 self.addEventListener("activate", e => e.waitUntil(self.clients.claim()));

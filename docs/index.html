@@ -3,43 +3,54 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Merkliste</title>
-<meta name="theme-color" content="#c2410c">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Merkliste">
+<meta name="theme-color" content="#f7f3ee" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#15110e" media="(prefers-color-scheme: dark)">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="stylesheet" href="style.css">
 </head><body>
 <header>
-  <div class="top"><h1>Merkliste</h1><button id="menuBtn" class="icon" aria-label="Menü">⋯</button></div>
-  <input id="q" type="search" placeholder="Suchen: Marke, Ort, Material …">
-  <nav id="cats" class="chipsrow"></nav>
+  <div class="top">
+    <h1>Merkliste</h1>
+    <button id="menuBtn" class="icon" aria-label="Menü">⋯</button>
+  </div>
+  <form id="addForm" class="addbar">
+    <input name="u" type="url" inputmode="url" placeholder="Link einfügen" autocomplete="off">
+    <button type="button" id="pasteBtn" class="ghost" aria-label="Aus Zwischenablage einfügen">Einfügen</button>
+    <button type="submit" class="primary">Merken</button>
+  </form>
 </header>
-<div id="toast" hidden></div>
+<div id="toast" role="status" hidden></div>
 <main>
-  <div id="sub" class="sub"></div>
-  <section id="grid" class="grid"></section>
   <section id="empty" class="empty" hidden>
-    <h2>Noch nichts gemerkt</h2>
-    <p>Tippe in Safari auf <b>Teilen</b> und dann auf <b>Merken</b>. Wie du das einmalig einrichtest, steht unter ⋯ → Einrichten.</p>
-    <p>Oder füge hier einen Link ein:</p>
-    <form id="addForm2" class="addrow"><input name="u" type="url" placeholder="https://…" required><button>Merken</button></form>
+    <div class="badge">♥</div>
+    <h2>Deine Merkliste ist noch leer</h2>
+    <p>Kopiere den Link von etwas, das dir gefällt, und füge ihn oben ein. Die Merkliste sortiert ihn von selbst: Mode, Schmuck, Immobilien, Design, Beauty oder Marken.</p>
+    <p class="muted small">Am Computer geht es mit einem Klick über ein <a href="einrichten.html">Lesezeichen</a>. Am iPhone kommt bald die App mit „Teilen → Merken“.</p>
   </section>
+  <div id="content">
+    <div id="tiles" class="tiles"></div>
+    <div class="row">
+      <h2 id="heading">Zuletzt gemerkt</h2>
+      <input id="q" type="search" placeholder="Suchen">
+    </div>
+    <div id="sub" class="sub"></div>
+    <section id="grid" class="grid"></section>
+  </div>
 </main>
 
 <dialog id="detail"></dialog>
 <dialog id="menu">
   <h2>Merkliste</h2>
-  <form id="addForm" class="addrow"><input name="u" type="url" placeholder="Link einfügen" required><button>Merken</button></form>
-  <label class="toggle"><input type="checkbox" id="fav"> nur Favoriten</label>
+  <label class="toggle"><input type="checkbox" id="fav"> Nur Favoriten zeigen</label>
   <h3>Marken &amp; Seiten</h3>
-  <div id="brands" class="chipsrow wrap"></div>
-  <h3>Daten</h3>
-  <div class="btnrow"><button id="export">Sichern (Datei)</button><label class="btn">Wiederherstellen<input id="import" type="file" accept=".json,application/json" hidden></label></div>
-  <p class="muted small">Alles bleibt in diesem Browser auf deinem Gerät. Sichere regelmäßig, wenn dir die Sammlung wichtig ist.</p>
-  <h3>Einrichten</h3>
-  <p class="small"><a href="einrichten.html">Teilen-Menü am iPhone einrichten →</a></p>
-  <button id="closeMenu" class="primary">Schließen</button>
+  <div id="brands" class="pills"></div>
+  <h3>Sichern</h3>
+  <div class="btnrow"><button id="export">Sicherung speichern</button><label class="btn">Sicherung laden<input id="import" type="file" accept=".json,application/json" hidden></label></div>
+  <p class="muted small">Alles bleibt in diesem Browser auf deinem Gerät.</p>
+  <h3>Am Computer</h3>
+  <p class="small"><a href="einrichten.html">Mit einem Klick merken (Lesezeichen) →</a></p>
+  <button id="closeMenu" class="primary block">Schließen</button>
 </dialog>
 <script type="module" src="app.js"></script>
 </body></html>

@@ -1,67 +1,34 @@
 <!doctype html>
 <html lang="de"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Merkliste einrichten</title><link rel="stylesheet" href="style.css">
-<style>
-main{max-width:720px}ol{padding-left:22px}li{margin:8px 0}
-pre{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px;font-size:12px;white-space:pre-wrap;word-break:break-all;max-height:160px;overflow:auto}
-.step{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin:14px 0}
-.step h2{margin:0 0 6px;font-size:19px}code{background:var(--soft);padding:1px 5px;border-radius:5px;font-size:14px}
-</style></head><body>
-<header><div class="top"><h1>Einrichten</h1><a class="btn" href="./">Zur Merkliste</a></div></header>
+<title>Mit einem Klick merken</title><link rel="stylesheet" href="style.css">
+<style>main{max-width:640px}.box{background:var(--card);border-radius:18px;padding:18px;margin:16px 0}.drag{display:inline-flex;padding:12px 18px;border-radius:999px;background:var(--accent);color:#fff;font-weight:600;text-decoration:none}pre{background:var(--soft);border-radius:10px;padding:10px;font-size:12px;white-space:pre-wrap;word-break:break-all;max-height:120px;overflow:auto}</style>
+</head><body>
+<header><div class="top"><h1>Mit einem Klick</h1><a class="btn" href="./">Zur Merkliste</a></div></header>
 <main>
-<p>Einmal einrichten, dann merkst du jede Seite mit <b>Teilen → Merken</b>. Dauert etwa 5 Minuten.</p>
-
-<div class="step"><h2>1. Merkliste in Safari als Favorit speichern</h2>
-<p>Öffne diese Seite in <b>Safari</b>, tippe auf Teilen → <b>Zu Favoriten</b>. Öffne die Merkliste immer über Safari, nicht über ein Symbol auf dem Home-Bildschirm: Apple trennt dort die gespeicherten Daten, sonst siehst du deine Einträge nicht.</p></div>
-
-<div class="step"><h2>2. Skripte für Kurzbefehle erlauben</h2>
-<p><b>Einstellungen → Apps → Kurzbefehle → Erweitert → „Ausführen von Skripten erlauben“</b> einschalten. (Bei älterem iOS: Einstellungen → Kurzbefehle → Erweitert.)</p></div>
-
-<div class="step"><h2>3. Kurzbefehl „Merken“ für Safari</h2>
-<p>Holt Bild, Preis, Marke und bei Immobilien m², Zimmer und Ort direkt aus der Seite.</p>
-<ol>
-<li>App <b>Kurzbefehle</b> öffnen, oben rechts <b>+</b>. Name: <code>Merken</code>.</li>
-<li>Unten auf <b>ⓘ</b> (Details) → <b>Im Share-Sheet anzeigen</b> einschalten. Bei „Teilen-Sheet-Typen“ nur <b>Safari-Webseiten</b> lassen.</li>
-<li>Aktion <b>„JavaScript auf Webseite ausführen“</b> hinzufügen. Den vorhandenen Text darin löschen und diesen einfügen:
-<pre id="js"></pre><button class="copy" data-for="js">Code kopieren</button></li>
-<li>Aktion <b>„URL codieren“</b> hinzufügen (sie nimmt automatisch das Ergebnis von JavaScript).</li>
-<li>Aktion <b>„Text“</b> hinzufügen und diesen Anfang einfügen:
-<pre id="addurl"></pre><button class="copy" data-for="addurl">Kopieren</button>
-Direkt dahinter die Variable <b>„URL-codierter Text“</b> einsetzen (über der Tastatur antippen).</li>
-<li>Aktion <b>„URL öffnen“</b> hinzufügen. Fertig.</li>
-</ol>
-<p class="muted small">Test: In Safari eine Produktseite öffnen → Teilen → Merken. Beim ersten Mal fragt iOS, ob der Kurzbefehl die Seite lesen darf: „Immer erlauben“.</p></div>
-
-<div class="step"><h2>4. Kurzbefehl „Link merken“ für alle anderen Apps</h2>
-<p>Für Instagram, die Google-App, Immobilien-Apps usw. Dort kommt nur der Link an, die Merkliste ordnet ihn nach Website zu.</p>
-<ol>
-<li>Neuer Kurzbefehl, Name <code>Link merken</code>, <b>Im Share-Sheet anzeigen</b> an, Typen: <b>URLs</b> und <b>Text</b>.</li>
-<li>Aktion <b>„URL codieren“</b> (Eingabe: Kurzbefehl-Eingabe).</li>
-<li>Aktion <b>„Text“</b>:
-<pre id="uurl"></pre><button class="copy" data-for="uurl">Kopieren</button>
-und dahinter die Variable <b>„URL-codierter Text“</b>.</li>
-<li>Aktion <b>„URL öffnen“</b>.</li>
-</ol></div>
-
-<div class="step"><h2>Am Mac oder iPad: Lesezeichen</h2>
-<p>Ein Lesezeichen anlegen und als Adresse diesen Code einsetzen. Ein Klick darauf merkt die offene Seite.</p>
-<pre id="bm"></pre><button class="copy" data-for="bm">Lesezeichen-Code kopieren</button></div>
+<div class="box">
+<h2>Am Computer</h2>
+<p>Zieh diesen Knopf in deine Lesezeichenleiste. Wenn dir eine Seite gefällt, klickst du darauf und sie landet mit Bild, Preis und Details in deiner Merkliste.</p>
+<p><a id="bm" class="drag" href="#">♥ Merken</a></p>
+<details><summary class="small muted">Code zum Kopieren</summary><pre id="code"></pre><button id="copy">Kopieren</button></details>
+</div>
+<div class="box">
+<h2>Am iPhone</h2>
+<p>Die iPhone-App ist in Arbeit. Mit ihr tippst du in jeder App auf <b>Teilen → Merken</b>, ohne etwas einrichten zu müssen. Bis dahin kopierst du einfach den Link und fügst ihn in der Merkliste oben ein.</p>
+</div>
 </main>
 <script>
 {
   const app = location.href.replace(/einrichten\.html.*$/, "");
   fetch("extract-snippet.js").then(r => r.text()).then(src => {
-    const code = src.split("\n").filter(l => !l.startsWith("//")).join("\n");
-    document.getElementById("js").textContent = code + "\ncompletion(JSON.stringify(info));";
-    document.getElementById("bm").textContent = "javascript:(function(){" + code.replace(/\n/g, "") + "location.href=" + JSON.stringify(app + "?add=") + "+encodeURIComponent(JSON.stringify(info));})()";
+    const code = src.split("\n").filter(l => !l.startsWith("//")).join("");
+    const bm = "javascript:(function(){" + code + "location.href=" + JSON.stringify(app + "?add=") + "+encodeURIComponent(JSON.stringify(info));})()";
+    document.getElementById("bm").href = bm;
+    document.getElementById("code").textContent = bm;
   });
-  document.getElementById("addurl").textContent = app + "?add=";
-  document.getElementById("uurl").textContent = app + "?u=";
-  document.addEventListener("click", async e => {
-    const b = e.target.closest(".copy"); if (!b) return;
-    try { await navigator.clipboard.writeText(document.getElementById(b.dataset.for).textContent); b.textContent = "✓ Kopiert"; }
-    catch { b.textContent = "Bitte Text markieren und kopieren"; }
+  document.getElementById("bm").addEventListener("click", e => { e.preventDefault(); });
+  document.getElementById("copy").addEventListener("click", async e => {
+    try { await navigator.clipboard.writeText(document.getElementById("code").textContent); e.target.textContent = "✓ Kopiert"; } catch { e.target.textContent = "Bitte markieren und kopieren"; }
   });
 }
 </script>
